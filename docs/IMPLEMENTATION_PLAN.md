@@ -111,7 +111,7 @@ Phases 1 to 4 give a working, governed text-to-SQL system before any model draft
 
 **Files.** `.github/workflows/ci.yml`, `evaluate.py`, `eval/golden.yaml`.
 
-**Sample status.** The workflow file is included but has not been run on GitHub. The `eval --baseline` command it calls is tested locally (`tests/test_eval.py`).
+**Sample status.** The workflow passed on the first push to `main`. Its comparison against a base branch has not yet been exercised by a pull request. The `eval --baseline` command it calls is tested locally (`tests/test_eval.py`).
 
 **Exit test.** Open a pull request that removes refunds from `net_revenue`. CI must fail on the golden step.
 

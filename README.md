@@ -29,12 +29,13 @@ This is sample code for a design, not a product. It runs end to end against a sm
 | End-to-end walkthrough | `python examples/demo.py` |
 | `ontology/schema.yaml` is valid LinkML | `linkml-lint` and `gen-json-schema`, linkml 1.12 |
 | MCP server lists and runs its tools | One test, against `mcp` 2.3 |
+| The CI workflow (`ci.yml`) | Passed on the first push to `main` |
 
 | Not checked | |
 | --- | --- |
 | Any warehouse other than SQLite | The executor and snapshot need adapting; see the plan |
 | The Anthropic adapter for drafting (`anthropic_complete`) | Written, never called |
-| The GitHub workflows | Written, never run on GitHub |
+| The maintenance workflow (`maintain.yml`) | Written, never run on GitHub. It is manual-only until you enable its schedule |
 | `mcp` 1.x | An import fallback exists but was not exercised |
 
 ## Quickstart
