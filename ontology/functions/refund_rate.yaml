@@ -1,0 +1,7 @@
+function: refund_rate
+description: Share of orders that were refunded, from 0 to 1.
+aliases: [return rate]
+over: Order
+sql: "AVG(CASE WHEN {status} = 3 THEN 1.0 ELSE 0.0 END)"
+owner: finance
+status: approved

@@ -1,0 +1,14 @@
+# Who approves what. Replace the handles with your teams.
+
+# Structure and descriptions: any data-platform reviewer.
+/ontology/schema.yaml            @letslego/data-platform
+
+# Metrics are business decisions: the metric owner approves.
+/ontology/functions/             @letslego/finance
+
+# Actions and policies are written by people and reviewed by security.
+/ontology/actions/               @letslego/security @letslego/data-platform
+/ontology/policies/              @letslego/security
+
+# Golden questions belong to analysts.
+/eval/                           @letslego/analytics

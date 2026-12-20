@@ -1,0 +1,7 @@
+function: order_count
+description: Number of orders.
+aliases: [orders, number of purchases]
+over: Order
+sql: "COUNT({order_id})"
+owner: sales-ops
+status: approved

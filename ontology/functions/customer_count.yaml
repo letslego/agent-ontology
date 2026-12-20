@@ -1,0 +1,6 @@
+function: customer_count
+description: Number of customers.
+over: Customer
+sql: "COUNT({customer_id})"
+owner: sales-ops
+status: approved

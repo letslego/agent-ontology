@@ -1,0 +1,7 @@
+function: average_order_value
+description: Mean order value before refunds, in dollars.
+aliases: [aov, average basket]
+over: Order
+sql: "AVG({amount}) / 100.0"
+owner: finance
+status: approved

@@ -1,0 +1,124 @@
+# Objects and links, in LinkML.
+#
+# Structure (ranges, identifiers) is refreshed from the database catalog.
+# Meaning (descriptions, aliases, enum labels, units) is written or approved by people.
+# Only items with `status: approved` are served to agents.
+#
+# Annotations used by agent-ontology:
+#   on a class      table, status
+#   on an attribute column, status, unit, cardinality (links only), references (links only)
+#   on an enum value  code  (the value stored in the database)
+
+id: https://github.com/letslego/agent-ontology/ontology/sales
+name: sales
+description: Sales domain for the agent-ontology demo.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  sales: https://github.com/letslego/agent-ontology/ontology/sales/
+default_prefix: sales
+default_range: string
+imports:
+  - linkml:types
+
+classes:
+  Customer:
+    description: A person or company that buys from us.
+    aliases: [client, account, buyer]
+    annotations:
+      table: customers
+      status: approved
+    attributes:
+      customer_id:
+        description: Unique id of the customer.
+        identifier: true
+        range: integer
+        annotations: {column: customer_id, status: approved}
+      name:
+        description: Display name of the customer.
+        annotations: {column: name, status: approved}
+      email:
+        description: Primary contact email address. Personal data.
+        annotations: {column: email, status: approved}
+      segment:
+        description: Commercial segment the customer is sold to.
+        aliases: [tier, customer type]
+        range: CustomerSegment
+        annotations: {column: segment, status: approved}
+      region:
+        description: Sales region the customer belongs to.
+        aliases: [territory, geo]
+        annotations: {column: region, status: approved}
+      created_on:
+        description: Date the customer record was created.
+        aliases: [signup date]
+        range: date
+        annotations: {column: created_at, status: approved}
+
+  Order:
+    description: A purchase placed by a customer.
+    aliases: [purchase, sale]
+    annotations:
+      table: orders
+      status: approved
+    attributes:
+      order_id:
+        description: Unique id of the order.
+        identifier: true
+        range: integer
+        annotations: {column: order_id, status: approved}
+      amount:
+        description: Order value before refunds.
+        aliases: [order total, value]
+        range: integer
+        annotations: {column: amount_cents, unit: cents, status: approved}
+      refunded_amount:
+        description: Amount refunded on the order. Zero when nothing was refunded.
+        range: integer
+        annotations: {column: refund_cents, unit: cents, status: approved}
+      status:
+        description: Where the order is in its lifecycle.
+        aliases: [state]
+        range: OrderStatus
+        annotations: {column: status, status: approved}
+      region:
+        description: Sales region the order was booked in.
+        annotations: {column: region, status: approved}
+      placed_on:
+        description: Date the order was placed.
+        aliases: [order date]
+        range: date
+        annotations: {column: order_date, status: approved}
+      note:
+        description: Free-text note added by support staff.
+        annotations: {column: note, status: approved}
+      customer:
+        description: The customer who placed the order.
+        range: Customer
+        annotations:
+          column: customer_id
+          cardinality: many_to_one
+          status: approved
+
+enums:
+  CustomerSegment:
+    description: Commercial segments a customer can be sold to.
+    permissible_values:
+      enterprise:
+        description: Large accounts with a named account manager.
+      midmarket:
+        description: Mid-sized accounts.
+      smb:
+        description: Small businesses and individuals.
+
+  OrderStatus:
+    description: Lifecycle states of an order. The database stores the numeric code.
+    permissible_values:
+      placed:
+        description: Order received, not yet shipped.
+        annotations: {code: 1}
+      shipped:
+        description: Order has left the warehouse.
+        annotations: {code: 2}
+      refunded:
+        description: Order was refunded in full.
+        annotations: {code: 3}

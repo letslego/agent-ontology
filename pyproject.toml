@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-ontology"
+version = "0.1.0"
+description = "An agent-ready ontology layer for text-to-SQL: objects, functions, actions and policies in git, served through one tool server and kept current by one maintenance pipeline."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "pydantic>=2.6",
+  "pyyaml>=6.0",
+  "ruamel.yaml>=0.18",
+  "sqlglot>=25.0",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2"]
+llm = ["anthropic>=0.40"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+agent-ontology = "agent_ontology.cli:main"
+
+[project.urls]
+Repository = "https://github.com/letslego/agent-ontology"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

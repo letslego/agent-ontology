@@ -1,0 +1,8 @@
+# Reads everything except personal data. Cannot write.
+role: analyst
+read:
+  Customer:
+    hide: [email]
+  Order: {}
+run: [net_revenue, order_count, average_order_value, refund_rate, customer_count]
+submit: []

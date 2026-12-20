@@ -1,0 +1,7 @@
+# Full read access, including personal data. May approve high-risk actions.
+role: finance_admin
+read:
+  Customer: {}
+  Order: {}
+run: [net_revenue, order_count, average_order_value, refund_rate, customer_count]
+submit: [add_order_note, refund_order]

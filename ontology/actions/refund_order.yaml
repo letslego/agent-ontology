@@ -1,0 +1,18 @@
+action: refund_order
+description: Refund an order in full through the billing system.
+"on": Order
+params:
+  order_id: integer
+  reason: string
+rules:
+  - property: status
+    op: in
+    value: [placed, shipped]
+    message: Only placed or shipped orders can be refunded.
+  - property: amount
+    op: lte
+    value: 20000
+    message: Orders above $200 need a finance refund, not this action.
+calls: billing.refund
+risk: high
+status: approved

@@ -1,0 +1,60 @@
+# The maintenance run: find gaps, draft proposals, open a pull request.
+# The job can create a branch and a pull request. It cannot merge: `main` is
+# protected and CODEOWNERS decides who approves what.
+#
+# This sample runs against the seeded demo database. Point --db at your
+# warehouse snapshot source and --query-log at an export of query history.
+name: maintain
+
+# Manual by default so a fresh repository does not start opening pull requests on
+# its own. Uncomment the schedule once the `ontology` label and branch protection exist.
+on:
+  # schedule:
+  #   - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ontology-maintain
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+
+      - name: Skip if a proposal is already open
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "count=$(gh pr list --label ontology --state open --json number --jq length)" >> "$GITHUB_OUTPUT"
+
+      - name: Run the pipeline
+        if: steps.open.outputs.count == '0'
+        run: |
+          agent-ontology seed-demo --db demo/source.db
+          agent-ontology maintain --query-log examples/query_log.sql --out proposals
+
+      - name: Open a pull request
+        if: steps.open.outputs.count == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- ontology; then echo "No changes."; exit 0; fi
+          branch="ontology/update-$(date -u +%Y%m%d-%H%M)"
+          git config user.name "ontology-bot"
+          git config user.email "ontology-bot@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add ontology
+          git commit -m "Ontology update $(date -u +%Y-%m-%d)"
+          git push origin "$branch"
+          gh pr create --title "Ontology update $(date -u +%Y-%m-%d)" \
+            --body-file proposals/PR_BODY.md --label ontology

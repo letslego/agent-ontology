@@ -1,0 +1,41 @@
+# The CI gate. Every pull request that touches the ontology or the code must pass:
+#   1. static validation of the ontology files
+#   2. LinkML lint and a schema generation round trip
+#   3. the test suite (compiler, policies, actions, pipeline)
+#   4. the golden question set, scored against `main`
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: _base
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,mcp]" linkml
+
+      - name: Validate ontology
+        run: agent-ontology validate
+
+      - name: LinkML lint and generation
+        run: |
+          linkml-lint ontology/schema.yaml
+          gen-json-schema ontology/schema.yaml > /dev/null
+
+      - name: Tests
+        run: pytest -q
+
+      - name: Golden questions (blocks a drop against the base branch)
+        run: |
+          agent-ontology seed-demo --db demo/source.db
+          agent-ontology eval --baseline _base/ontology

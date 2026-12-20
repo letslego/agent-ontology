@@ -1,0 +1,3 @@
+# Proposals a reviewer has declined. The maintenance pipeline never re-proposes these.
+# Each entry: kind, target, reason, rejected_by.
+rejections: []

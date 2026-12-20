@@ -1,0 +1,10 @@
+action: add_order_note
+description: Attach a short support note to an order.
+"on": Order
+params:
+  order_id: integer
+  note: string
+rules: []
+calls: orders.add_note
+risk: low
+status: approved

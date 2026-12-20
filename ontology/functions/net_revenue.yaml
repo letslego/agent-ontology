@@ -1,0 +1,7 @@
+function: net_revenue
+description: Order value minus refunds, in dollars.
+aliases: [revenue, net sales]
+over: Order
+sql: "SUM({amount} - COALESCE({refunded_amount}, 0)) / 100.0"
+owner: finance
+status: approved

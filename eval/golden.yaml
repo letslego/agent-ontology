@@ -1,0 +1,80 @@
+# Golden questions: real business questions with the SQL an analyst would write.
+# `request` is the structured query a good agent sends for the question.
+# Dates are relative to the demo's fixed "today", 2026-12-20.
+# Owned by analysts. Add one every time a user reports a wrong answer.
+
+- id: net-revenue-by-region-90d
+  question: What was net revenue by region in the last 90 days?
+  request:
+    object: Order
+    measures: [net_revenue]
+    group_by: [region]
+    filters: [{property: placed_on, op: in_last, value: 90 days}]
+  reference_sql: |
+    SELECT region, SUM(amount_cents - COALESCE(refund_cents, 0)) / 100.0
+    FROM orders WHERE order_date >= '2026-09-21' GROUP BY region
+
+- id: orders-by-customer-segment
+  question: How many orders has each customer segment placed?
+  request:
+    object: Order
+    measures: [order_count]
+    group_by: [customer.segment]
+  reference_sql: |
+    SELECT c.segment, COUNT(o.order_id)
+    FROM orders o LEFT JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.segment
+
+- id: refunded-orders-enterprise
+  question: Which orders from enterprise clients were refunded?
+  request:
+    object: Order
+    select: [order_id, customer.name, amount]
+    filters:
+      - {property: status, op: eq, value: refunded}
+      - {property: customer.segment, op: eq, value: enterprise}
+  reference_sql: |
+    SELECT o.order_id, c.name, o.amount_cents
+    FROM orders o JOIN customers c ON c.customer_id = o.customer_id
+    WHERE o.status = 3 AND c.segment = 'enterprise'
+
+- id: aov-and-refund-rate-by-region
+  question: What is the average order value and refund rate in each region?
+  request:
+    object: Order
+    measures: [average_order_value, refund_rate]
+    group_by: [region]
+  reference_sql: |
+    SELECT region, AVG(amount_cents) / 100.0, AVG(CASE WHEN status = 3 THEN 1.0 ELSE 0.0 END)
+    FROM orders GROUP BY region
+
+- id: customers-per-region
+  question: How many customers do we have in each territory?
+  request:
+    object: Customer
+    measures: [customer_count]
+    group_by: [region]
+  reference_sql: |
+    SELECT region, COUNT(customer_id) FROM customers GROUP BY region
+
+- id: big-shipped-orders-eu
+  question: List shipped EU orders worth more than $150.
+  request:
+    object: Order
+    select: [order_id, amount, placed_on]
+    filters:
+      - {property: status, op: eq, value: shipped}
+      - {property: region, op: eq, value: EU}
+      - {property: amount, op: gt, value: 15000}
+  reference_sql: |
+    SELECT order_id, amount_cents, order_date FROM orders
+    WHERE status = 2 AND region = 'EU' AND amount_cents > 15000
+
+- id: support-agent-sees-own-region-only
+  question: How many orders are there? (asked by an EU support agent)
+  role: support_agent
+  attrs: {region: EU}
+  request:
+    object: Order
+    measures: [order_count]
+  reference_sql: |
+    SELECT COUNT(order_id) FROM orders WHERE region = 'EU'

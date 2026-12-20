@@ -1,0 +1,12 @@
+# Sees only its own region. May add notes and request refunds.
+role: support_agent
+read:
+  Customer:
+    rows:
+      - {property: region, op: eq, value: $caller.region}
+    hide: [email]
+  Order:
+    rows:
+      - {property: region, op: eq, value: $caller.region}
+run: [order_count, net_revenue]
+submit: [add_order_note, refund_order]
